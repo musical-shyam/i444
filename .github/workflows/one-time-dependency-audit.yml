@@ -1,0 +1,44 @@
+name: One-time dependency audit
+on:
+  push:
+    branches: [fix/remaining-dependency-advisories]
+    paths: [.github/workflows/one-time-dependency-audit.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Record package audit results
+        shell: bash
+        run: |
+          for project in submit/prj{1,2,3,4,5}-sol; do
+            echo "Audit: $project"
+            (
+              cd "$project"
+              npm audit --json | node -e '
+                let data = "";
+                process.stdin.on("data", chunk => data += chunk);
+                process.stdin.on("end", () => {
+                  const report = JSON.parse(data);
+                  if (report.error) {
+                    console.error(String(report.error.code || "Audit failed"));
+                    process.exitCode = 1;
+                    return;
+                  }
+                  for (const [name, finding] of Object.entries(report.vulnerabilities || {})) {
+                    const advisories = finding.via.filter(via => typeof via !== "string").map(({url, range}) => ({url, range}));
+                    console.log(JSON.stringify({name, severity: finding.severity, range: finding.range, nodes: finding.nodes, advisories, fixAvailable: finding.fixAvailable}));
+                  }
+                  console.log(JSON.stringify(report.metadata?.vulnerabilities));
+                });
+              '
+            ) || exit 1
+          done
