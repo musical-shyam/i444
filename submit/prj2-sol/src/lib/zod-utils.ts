@@ -57,8 +57,8 @@ function issueMessage(zIssue: z.ZodIssue) {
   let message = zIssue.message;
   const path = zIssue.path ?? [];
   const widget = (path.at(-1) ?? '').toString();
-  if (zIssue.code === z.ZodIssueCode.invalid_type) {
-    if (zIssue.received === 'undefined') {
+  if (zIssue.code === 'invalid_type') {
+    if (zIssue.input === undefined) {
       message = `${widget} is required`.trim();
     }
     else {
@@ -72,8 +72,8 @@ function issueOptions(zIssue: z.ZodIssue, options: Record<string, string>={}) {
   const path = zIssue.path ?? [];
   const widget = (path.at(-1) ?? '').toString();
   let code = 'BAD_REQ';
-  if (zIssue.code ===  z.ZodIssueCode.invalid_type) {
-    if (zIssue.received === 'undefined') {
+  if (zIssue.code === 'invalid_type') {
+    if (zIssue.input === undefined) {
       code = 'MISSING';
     }
     else {
