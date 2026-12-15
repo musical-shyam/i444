@@ -41,5 +41,8 @@
     "lending-library": "https://sunybing:sunybing@zdu.binghamton.edu/cs544/lib/lending-library-0.0.1.tgz",
     "mongodb": "^6.4.0",
     "zod": "^3.22.4"
+  },
+  "overrides": {
+    "bcrypt": "6.0.0"
   }
 }
