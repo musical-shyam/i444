@@ -71,8 +71,34 @@ jobs:
           echo CANDIDATE
           audit
           git diff --stat -- package.json package-lock.json
+          node --input-type=commonjs <<'NODE'
+          const { readFileSync } = require("node:fs");
+          const { execFileSync } = require("node:child_process");
+          const { gzipSync } = require("node:zlib");
+          function redact(value, original) {
+            if (typeof value === "string" && /^https?:\/\/[^/\s]+@/i.test(value)) {
+              if (value !== original) throw new Error("A credential-bearing URL changed");
+              return "[i444 unchanged authenticated URL]";
+            }
+            if (Array.isArray(value)) return value.map((entry, i) => redact(entry, original?.[i]));
+            if (value && typeof value === "object") {
+              return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, redact(entry, original?.[key])]));
+            }
+            return value;
+          }
+          const files = {};
+          for (const file of ["package.json", "package-lock.json"]) {
+            const path = "submit/prj" + process.env.PROJECT + "-sol/" + file;
+            const before = JSON.parse(execFileSync("git", ["show", "HEAD:" + path], { encoding: "utf8" }));
+            const after = JSON.parse(readFileSync(file, "utf8"));
+            files[file] = redact(after, before);
+          }
+          const data = gzipSync(JSON.stringify(files)).toString("base64");
+          console.log("LOCK_PAYLOAD " + process.env.PROJECT + " " + data.length);
+          for (const row of data.match(/.{1,2000}/g)) console.log("LOCK_CHUNK " + row);
+          NODE
           echo INSTALL
-          npm ci --ignore-scripts --no-audit --no-fund --loglevel=silent
+          npm ci --ignore-scripts --no-audit --no-fund --loglevel=error 2>&1 | sed -E 's|(https?://)[^ /@]+@|\1[redacted]@|g'
           if [[ "$PROJECT" -le 3 ]]; then
             npm test
           else
