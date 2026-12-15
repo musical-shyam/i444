@@ -60,7 +60,7 @@ const Lend = z.object({
 });
 export type Lend = z.infer<typeof Lend>;
 
-const VALIDATORS: Record<string, z.ZodSchema> = {
+const VALIDATORS: Record<string, z.ZodType> = {
   addBook: Book,
   findBooks: Find,
   checkoutBook: Lend,
@@ -70,8 +70,8 @@ const VALIDATORS: Record<string, z.ZodSchema> = {
 export function validate<T>(command: string, req: Record<string, any>)
   : Errors.Result<T> 
 {
-  const validator = VALIDATORS[command];
+  const validator = VALIDATORS[command] as z.ZodType<T> | undefined;
   return (validator)
-    ? zodToResult(validator.safeParse(req), MSGS)
+    ? zodToResult(validator.safeParse(req, { reportInput: true }), MSGS)
     : Errors.errResult(`no validator for command ${command}`);
 }
