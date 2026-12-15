@@ -25,24 +25,31 @@
     "@types/node": "^20.11.30",
     "@types/supertest": "^6.0.2",
     "chai": "^5.1.0",
-    "mongodb-memory-server": "^9.1.8",
-    "mocha": "^10.3.0",
-    "shx": "^0.3.4",
-    "supertest": "^6.3.4",
+    "mocha": "^12.0.3",
+    "mongodb-memory-server": "^12.0.0",
+    "shx": "^0.4.0",
+    "supertest": "^7.0.0",
     "typescript": "^5.4.2"
   },
   "dependencies": {
-    "body-parser": "^1.20.2",
+    "body-parser": "^1.20.9",
     "cors": "^2.8.5",
-    "cs544-js-utils": "https://sunybing:sunybing@zdu.binghamton.edu/cs544/lib/cs544-js-utils-0.0.1.tgz",
-    "cs544-node-utils": "https://sunybing:sunybing@zdu.binghamton.edu/cs544/lib/cs544-node-utils-0.0.1.tgz",
-    "express": "^4.18.3",
+    "cs544-js-utils": "https://zdu.binghamton.edu/cs544/lib/cs544-js-utils-0.0.1.tgz",
+    "cs544-node-utils": "https://zdu.binghamton.edu/cs544/lib/cs544-node-utils-0.0.1.tgz",
+    "express": "^4.22.3",
     "http-status": "^1.7.4",
-    "lending-library": "https://sunybing:sunybing@zdu.binghamton.edu/cs544/lib/lending-library-0.0.1.tgz",
-    "mongodb": "^6.4.0",
-    "zod": "^3.22.4"
+    "lending-library": "https://zdu.binghamton.edu/cs544/lib/lending-library-0.0.1.tgz",
+    "mongodb": "^7.10.0",
+    "zod": "^4.6.6"
   },
   "overrides": {
-    "bcrypt": "6.0.0"
+    "bcrypt": "6.0.0",
+    "mocha": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    },
+    "zod": "$zod",
+    "mongodb": "$mongodb",
+    "proxy-addr": "^2.0.8"
   }
 }

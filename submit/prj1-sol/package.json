@@ -22,12 +22,18 @@
     "@types/mocha": "^10.0.6",
     "@types/node": "^20.11.17",
     "chai": "^5.0.3",
-    "mocha": "^10.3.0",
-    "shx": "^0.3.4",
+    "mocha": "^12.0.3",
+    "shx": "^0.4.0",
     "typescript": "^5.3.3"
   },
   "dependencies": {
-    "cs544-js-utils": "https://sunybing:sunybing@zdu.binghamton.edu/cs544/lib/cs544-js-utils-0.0.1.tgz",
-    "cs544-node-utils": "https://sunybing:sunybing@zdu.binghamton.edu/cs544/lib/cs544-node-utils-0.0.1.tgz"
+    "cs544-js-utils": "https://zdu.binghamton.edu/cs544/lib/cs544-js-utils-0.0.1.tgz",
+    "cs544-node-utils": "https://zdu.binghamton.edu/cs544/lib/cs544-node-utils-0.0.1.tgz"
+  },
+  "overrides": {
+    "mocha": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    }
   }
 }
