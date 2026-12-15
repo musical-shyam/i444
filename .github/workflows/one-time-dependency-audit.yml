@@ -47,19 +47,17 @@ jobs:
               });
             '
           }
-          echo BASELINE
-          audit
           npm pkg set 'devDependencies.shx=^0.4.0'
-          if [[ "$PROJECT" == 1 || "$PROJECT" == 3 ]]; then
-            npm pkg set 'devDependencies.mocha=^12.0.3'
+          if [[ "$PROJECT" -le 3 ]]; then
+            npm pkg set 'devDependencies.mocha=^12.0.3' 'overrides.mocha.glob=^14.0.6' 'overrides.mocha.minimatch=^11.0.8'
           fi
           if [[ "$PROJECT" == 2 || "$PROJECT" == 3 ]]; then
-            npm pkg set 'dependencies.zod=^4.6.6'
+            npm pkg set 'dependencies.zod=^4.6.6' 'dependencies.mongodb=^7.10.0' 'devDependencies.mongodb-memory-server=^12.0.0'
           elif [[ "$PROJECT" == 4 || "$PROJECT" == 5 ]]; then
             npm pkg set 'overrides.zod=^4.6.6'
           fi
           if [[ "$PROJECT" == 3 ]]; then
-            npm pkg set 'dependencies.express=^4.22.3' 'dependencies.body-parser=^1.20.9' 'devDependencies.supertest=^7.0.0'
+            npm pkg set 'dependencies.express=^4.22.3' 'dependencies.body-parser=^1.20.9' 'devDependencies.supertest=^7.0.0' 'overrides.zod=$zod' 'overrides.mongodb=$mongodb' 'overrides.proxy-addr=^2.0.8'
           fi
           if [[ "$PROJECT" == 4 || "$PROJECT" == 5 ]]; then
             npm pkg set 'devDependencies.parcel=^2.16.4'
@@ -73,3 +71,11 @@ jobs:
           echo CANDIDATE
           audit
           git diff --stat -- package.json package-lock.json
+          echo INSTALL
+          npm ci --ignore-scripts --no-audit --no-fund --loglevel=silent
+          if [[ "$PROJECT" -le 3 ]]; then
+            npm test
+          else
+            npm run build
+            npm exec -- parcel build src/statics/*.html --dist-dir=target
+          fi
